@@ -1,0 +1,36 @@
+{
+  "spawn": 14,
+  "road": {
+    "id": "path-1",
+    "width": 3,
+    "length": 17
+  },
+  "hall": {
+    "id": "hall-1",
+    "label": "候潮书屋",
+    "width": 11,
+    "height": 6,
+    "depth": 5,
+    "roof": "gable",
+    "bays": 5,
+    "color": "#bc6245"
+  },
+  "details": [
+    {
+      "id": "tree-1",
+      "label": "风偏松",
+      "x": -5,
+      "z": 4,
+      "color": "#377957"
+    },
+    {
+      "id": "bench-1",
+      "label": "背对大海的长椅",
+      "x": 4,
+      "z": 7,
+      "color": "#be733b"
+    }
+  ],
+  "action": "intro",
+  "intro": "岛上唯一一张背对大海的椅子，正好能看见借书窗口。"
+}

@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:"><title>建岛手记</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f2e6;color:#153b3c;font:16px system-ui}main{max-width:1100px;margin:auto;padding:3vw}header,nav,form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{font:700 clamp(24px,4vw,40px) serif;margin:0 auto 0 0}canvas{width:100%;border-radius:18px;margin:16px 0 8px;display:block}button,input,select{font:inherit;border:1px solid #a8b9ac;color:inherit;background:transparent;padding:9px 12px;border-radius:12px}button{cursor:pointer}button:hover,button:focus-visible,.go{background:#195954;color:white}details{margin:15px 0}summary{cursor:pointer}section{margin-top:12px}small{color:#566d66}input{max-width:10em}input[type=color]{width:70px;height:42px;padding:4px}label{display:grid;gap:4px}a{color:inherit}output{display:block;padding-top:12px}p{line-height:1.7}
+</style><main><header><h1 id="title">建岛手记</h1><button id="night">夜景</button><button id="shot">留影</button></header>
+<canvas width="1320" height="810" aria-label="岛屿预览"></canvas><nav id="views"></nav>
+<p id="intro"></p><details open><summary>改一处地标</summary><section><form id="edit">
+<label>楼名<input id="label" maxlength="22" required></label><label>屋顶<select id="roof"><option value="gable">双坡</option><option value="flat">平顶</option><option value="step">退台</option></select></label><label>开间<input id="bays" type="number" min="2" max="11"></label><label>墙面<input id="color" type="color"></label><button class="go">保存场景草稿</button></form><output></output></section></details>
+<small id="by"></small></main><script>
+const data=/*DATA*/null
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),g=canvas.getContext('2d')
+if(!data){$('title').textContent='请先按中文教程生成预览';throw Error('缺少场景')}
+const s=data['scene.json'],m=data['manifest.json'],h=s.hall
+let angle=-.52,tilt=.49,night=false,distance=s.spawn,mode='全景'
+$('title').textContent=m.title
+$('by').textContent=[...new Set(data['credits.json'].map(c=>c.attribution))].join(' / ')
+$('intro').textContent=s.intro
+function draw(){
+ const cos=Math.cos(angle),sin=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt)
+ const step=mode==='沿路走'||mode==='入口',scale=step?Math.min(95,940/(distance+5),590/h.height):Math.min(29,550/(h.height+5))
+ const point=([x,y,z])=>{
+  z-=step?distance*.25:4
+  const depth=x*sin+z*cos
+  return [660+(x*cos-z*sin)*scale,(step?580:417)+(depth*st-(y-1)*ct)*scale,depth*ct+y*st]
+ }
+ const sea=g.createLinearGradient(0,0,0,810)
+ sea.addColorStop(0,night?'#102836':'#9ad4ce');sea.addColorStop(1,night?'#1b4554':'#56a9b0');g.fillStyle=sea;g.fillRect(0,0,1320,810)
+ g.strokeStyle='#ffffff40';g.lineWidth=2
+ for(let i=0;i<102;i++){let x=i*283%1340,y=i*47%810;g.beginPath();g.moveTo(x,y);g.lineTo(x+19,y);g.stroke()}
+ function face(vertices,fill,shade=0){
+  g.beginPath();vertices.forEach((v,i)=>{const [x,y]=point(v);if(i)g.lineTo(x,y);else g.moveTo(x,y)})
+  g.closePath();g.fillStyle=fill;g.fill()
+  if(shade){g.fillStyle='rgba(9,30,39,'+shade+')';g.fill()}
+ }
+ function box(x,y,z,w,b,d,color){
+  const a=x-w/2,r=x+w/2,k=z-d/2,l=z+d/2,t=y+b
+  const u=sin>=0?r:a,v=cos>=0?l:k
+  face([[u,y,k],[u,y,l],[u,t,l],[u,t,k]],color,.3)
+  face([[a,y,v],[r,y,v],[r,t,v],[a,t,v]],color,.09)
+  face([[a,t,k],[a,t,l],[r,t,l],[r,t,k]],color)
+ }
+ const oval=(x,y,z,w,d,color)=>face(Array.from({length:48},(_,i)=>[x+w*Math.cos(i*Math.PI/24),y,z+d*Math.sin(i*Math.PI/24)]),color)
+ oval(0,-1,4,20,18,'#77bdbc');oval(0,-.45,4,19,17,'#dfba78');oval(0,0,4,18.8,17,'#aaba7b')
+ box(0,0,s.road.length/2,s.road.width,.08,s.road.length,'#f1d8a2')
+ for(let i=1;i<s.road.length;i++)box(0,.081,i,s.road.width,.01,.037,'#c3a97b')
+ function hall(){
+  const w=h.width,y=h.height,d=h.depth
+  box(0,0,-d/2,w+.35,.38,d+.35,'#e5d9bb');box(0,.38,-d/2,w,y-.38,d,h.color)
+  if(cos>0){
+   for(let i=0;i<h.bays;i++){
+    const x=w*((i+.5)/h.bays-.5),door=i===Math.floor(h.bays/2),width=w/h.bays*.55
+    box(x,door?.3:y*.32,.05,width+.17,door?y*.54:y*.35,.14,'#fee3b8')
+    box(x,door?.31:y*.34,.15,width,door?y*.5:y*.31,.08,night?'#ffcf67':'#244e58')
+    box(x,y*.34,.2,.055,y*.31,.03,'#edddbb')
+   }
+  }
+  box(0,y,-d/2,w+.52,.23,d+.42,'#f5ddb0')
+  if(h.roof==='step')box(0,y+.23,-d/2,w*.67,1.1,d*.7,h.color)
+  if(h.roof==='gable'){
+   const r=w/2+.35,t=y+.24,u=t+1.75
+   const side=sin>=0?r:-r
+   face([[side,t,.2],[side,t,-d-.2],[side,u,-d/2]],h.color,.2)
+   for(const a of cos>=0?[-d-.27,.27]:[.27,-d-.27])face([[-r,t,a],[r,t,a],[r,u,-d/2],[-r,u,-d/2]],a>0?'#325459':'#223c47')
+   box(0,u,-d/2,w+.8,.13,.19,'#71827a')
+  }
+ }
+ function detail(o){
+  const {x,z,color}=o,k=m.assets.find(a=>a.id===o.id).kind
+  oval(x+.3,.02,z,1.3,.8,'#89a267')
+  if(k==='tree'){box(x,0,z,.32,2.6,.32,'#875339');box(x,1.6,z,2.1,1.9,2.1,color);box(x+.24,3.5,z,1.38,1.1,1.38,color)}
+  if(k==='tower'){box(x,0,z,2,7,2,color);box(x,7,z,2.5,.45,2.5,'#335058')}
+  if(k==='bench'){for(const n of [-.7,.7])box(x+n,0,z,.14,.55,.5,'#333f37');box(x,.55,z,2,.14,.6,color);box(x,.69,z-.24,2,.56,.12,color)}
+ }
+ const objects=[{x:0,z:-h.depth/2,paint:hall},...s.details.map(o=>({...o,paint:()=>detail(o)}))]
+ objects.sort((a,b)=>(a.x-b.x)*sin+(a.z-b.z)*cos).forEach(o=>o.paint())
+ if(!step||mode==='沿路走'){box(0,.1,distance,.44,1.16,.45,'#dd4d26');box(0,1.26,distance,.46,.46,.46,'#fff2d6')}
+ if(night){g.fillStyle='#0a1e416b';g.fillRect(0,0,1320,810)}
+ g.fillStyle=night?'#ffebbd':'#153b3c';g.font='500 31px system-ui';g.fillText(h.label,38,60,650)
+ g.font='500 22px system-ui';g.fillText(mode+(mode==='沿路走'?' · 距门 '+distance+' m':''),38,100)
+ g.fillText(s.details.map(d=>d.label).join('  /  '),38,771,1220)
+}
+for(const [label,a,t] of [['全景',-.52,.49],['正面',0,.36],['东侧',1.24,.52],['背面',3.38,.45],['西侧',-1.3,.56],['俯视',0,1.57],['入口',0,.16],['沿路走',0,.31],['返回',-.52,.49]]){
+ const b=document.createElement('button');b.textContent=label;$('views').append(b)
+ b.onclick=()=>{if(label==='返回')distance=s.spawn;if(label==='沿路走')distance=Math.max(1,distance-2);if(label==='入口')distance=1
+ angle=a;tilt=t;mode=label==='返回'?'全景':label;draw()}
+}
+$('night').onclick=()=>{night=!night;$('night').textContent=night?'日景':'夜景';draw()}
+function download(href,name){const a=document.createElement('a');a.download=name;a.href=href;a.click()}
+$('shot').onclick=()=>download(canvas.toDataURL(),mode+'.png')
+for(const key of ['label','roof','bays','color']){
+ $(key).value=h[key];$(key).oninput=()=>{if(!$(key).validity.valid||!$(key).value)return;h[key]=key==='bays'?Number($(key).value):$(key).value;draw()}
+}
+$('edit').onsubmit=e=>{e.preventDefault();download('data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(s,null,2)),'scene.json');document.querySelector('output').textContent='用下载的 scene.json 替换工作副本里的同名文件，再校验。'}
+draw()
+</script></html>

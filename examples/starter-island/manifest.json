@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "0.1.0",
+  "submissionId": "tide-v1",
+  "baseRevision": null,
+  "target": {
+    "groupId": "demo",
+    "islandId": "tide"
+  },
+  "title": "候潮岛",
+  "units": "m",
+  "upAxis": "Y",
+  "entry": "scene.json",
+  "credits": "credits.json",
+  "assets": [
+    {
+      "kind": "hall",
+      "id": "hall-1",
+      "creditId": "source-0"
+    },
+    {
+      "kind": "path",
+      "id": "path-1",
+      "creditId": "source-1"
+    },
+    {
+      "kind": "tree",
+      "id": "tree-1",
+      "creditId": "source-2"
+    },
+    {
+      "kind": "bench",
+      "id": "bench-1",
+      "creditId": "source-3"
+    }
+  ],
+  "features": [
+    "walk",
+    "photo"
+  ]
+}

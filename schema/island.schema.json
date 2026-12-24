@@ -1,0 +1,368 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "manifest.json": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "0.1.0"
+        },
+        "submissionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 36,
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "baseRevision": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 36,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            {
+              "const": null
+            }
+          ]
+        },
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "groupId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 36,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "islandId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 36,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            }
+          },
+          "required": [
+            "groupId",
+            "islandId"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[^<>\\x00-\\x1F/\\\\:@?]+$"
+        },
+        "units": {
+          "const": "m"
+        },
+        "upAxis": {
+          "const": "Y"
+        },
+        "entry": {
+          "const": "scene.json"
+        },
+        "credits": {
+          "const": "credits.json"
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 36,
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "creditId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 36,
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "kind": {
+                "enum": [
+                  "hall",
+                  "path",
+                  "tree",
+                  "bench",
+                  "tower"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "creditId",
+              "kind"
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 10
+        },
+        "features": {
+          "const": [
+            "walk",
+            "photo"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "submissionId",
+        "baseRevision",
+        "target",
+        "title",
+        "units",
+        "upAxis",
+        "entry",
+        "credits",
+        "assets",
+        "features"
+      ]
+    },
+    "scene.json": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "spawn": {
+          "type": "number",
+          "minimum": 4,
+          "maximum": 18
+        },
+        "road": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 36,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "width": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 6
+            },
+            "length": {
+              "type": "number",
+              "minimum": 5,
+              "maximum": 19
+            }
+          },
+          "required": [
+            "id",
+            "width",
+            "length"
+          ]
+        },
+        "hall": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 36,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 22,
+              "pattern": "^[^<>\\x00-\\x1F/\\\\:@?]+$"
+            },
+            "width": {
+              "type": "number",
+              "minimum": 4,
+              "maximum": 18
+            },
+            "height": {
+              "type": "number",
+              "minimum": 3,
+              "maximum": 15
+            },
+            "depth": {
+              "type": "number",
+              "minimum": 3,
+              "maximum": 10
+            },
+            "roof": {
+              "enum": [
+                "flat",
+                "gable",
+                "step"
+              ]
+            },
+            "bays": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 11
+            },
+            "color": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 7,
+              "pattern": "^#[a-fA-F0-9]{6}$"
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "width",
+            "height",
+            "depth",
+            "roof",
+            "bays",
+            "color"
+          ]
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 36,
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32,
+                "pattern": "^[^<>\\x00-\\x1F/\\\\:@?]+$"
+              },
+              "x": {
+                "type": "number",
+                "minimum": -14,
+                "maximum": 14
+              },
+              "z": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 16
+              },
+              "color": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 7,
+                "pattern": "^#[a-fA-F0-9]{6}$"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "x",
+              "z",
+              "color"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "action": {
+          "enum": [
+            "view",
+            "photo",
+            "intro",
+            "route"
+          ]
+        },
+        "intro": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[^<>\\x00-\\x1F/\\\\:@?]+$"
+        }
+      },
+      "required": [
+        "spawn",
+        "road",
+        "hall",
+        "details",
+        "action",
+        "intro"
+      ]
+    },
+    "credits.json": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 36,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "author": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "pattern": "^[^<>\\x00-\\x1F/\\\\:@?]+$"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 92,
+            "pattern": "^[^<>\\x00-\\x1F/\\\\:@?]+$"
+          },
+          "basis": {
+            "enum": [
+              "原创",
+              "CC BY 4.0",
+              "CC0",
+              "书面许可"
+            ]
+          },
+          "modified": {
+            "type": "boolean"
+          },
+          "use": {
+            "enum": [
+              "本地审阅",
+              "授权展示"
+            ]
+          },
+          "attribution": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^<>\\x00-\\x1F/\\\\:@?]+$"
+          },
+          "pending": {
+            "const": ""
+          }
+        },
+        "required": [
+          "id",
+          "author",
+          "source",
+          "basis",
+          "modified",
+          "use",
+          "attribution",
+          "pending"
+        ]
+      },
+      "minItems": 2,
+      "maxItems": 10
+    }
+  },
+  "required": [
+    "manifest.json",
+    "scene.json",
+    "credits.json"
+  ]
+}

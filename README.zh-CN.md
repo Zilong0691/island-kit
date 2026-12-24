@@ -1,0 +1,52 @@
+# 从书屋到你熟悉的那栋楼
+
+下载 ZIP，解压，在解压后的目录打开终端。输入 `node -v`，建议使用 Node.js 22 或 24，实测环境为 24。没有 Node 时从 [Node.js](https://nodejs.org/) 获取。无需安装 npm 包。以下每条命令从工具包根目录运行，目标文件和目录请用新名字。
+
+## 第一轮，先看再改
+
+```sh
+node tools/validate-island.mjs examples/starter-island my-island
+node tools/preview-island.mjs my-island first.html
+```
+
+双击 first.html。点「沿路走」几次到门口，点「返回」。把楼名改为「海风阅览室」，屋顶选退台，开间改为 7。点「保存场景草稿」，把下载的文件改名为 scene.json，只替换 my-island 里面的同名文件。重新运行下面的命令，打开 second.html，确认新楼名、屋顶和窗列。分别从正面和侧面点「留影」。预览内嵌当时的数据，刷新旧文件不会自动读新稿。
+
+```sh
+node tools/preview-island.mjs my-island second.html
+```
+
+## 换成当地资料
+
+先读[小红书和抖音找机位](skills/island-builder/references/survey.md)。命令最后五个词按学校、楼名、校区、简称、年份替换，含空格的词加双引号。第一条会新建 fieldwork.json，随后在文本编辑器里按指导页补入观察结果。第二条可反复运行，查看缺少的角度。工具离线印出检索词，由你在平台搜索。
+
+```sh
+node tools/fieldwork.mjs 潮汐学院 书屋 北岸 潮院 2025
+node tools/fieldwork.mjs 潮汐学院 书屋 北岸 潮院 2025 fieldwork.json
+```
+
+用纯文本编辑器打开 my-island。保留英文键名、双引号和逗号。可以只换一个物件。示例中将 details 的第一项 x 从 -5 改为 -7，树会往左移两米。若改为塔，在 manifest 的同一 id 上将 kind 改成 tower，并更新该项来源。每次改动生成不同文件名的预览。
+
+|文件|改什么|
+|---|---|
+|manifest.json|改 title、submissionId 和目标的两个英文短名。首稿 baseRevision 为 null。编号小写字母开头，只用小写字母、数字与短横线。|
+|scene.json|门外为原点。路沿正 Z 轴，spawn 不超过 length。房屋宽高深以米计，roof 可选 flat、gable、step。细节可选 tree、tower、bench。门口保留通道，树和椅子不重合。|
+|credits.json|逐项按 creditId 对应 id。保留样例署名，改过的项 modified 设为 true，在 attribution 标明改编者和修改。自制部分填写实际作者、来源、依据、署名和用途。缺证据就移除该项或换成原创。|
+
+## 导出、退修与再次交付
+
+```sh
+node tools/validate-island.mjs my-island draft1
+node tools/validate-island.mjs draft1 revision
+```
+
+在 revision 中只改收到意见的字段。假如上一版编号是 tide-v1，将 baseRevision 改成 "tide-v1"，submissionId 改为 "tide-v2"。更新署名，随后执行
+
+```sh
+node tools/diff.mjs draft1 revision
+node tools/validate-island.mjs revision draft2 tide-v1
+node tools/preview-island.mjs draft2 review.html
+```
+
+只交三个 JSON，截图和[说明](templates/submission.md)另存，私人来源表不打包。每文件最多 32 KiB，合计最多 96 KiB，限一栋楼、一条路和 1 至 8 个细节。不收图片、模型、脚本或压缩文件。校验通过只说明结构和基本通道有效。仍需人工确认地标、审核用语、检查遮挡、核实许可并在手机上测试。
+
+[规范](schema/island.schema.json)描述以三个文件名为键、解析结果为值的对象，引用、匹配关系与通道由工具额外检查。E01 检查文件数量和名字，E02 检查编码与大小，E03 查具体字段，E04 重新对照父版，E05 和 E06 核对编号与来源，E07 留出入口。EEXIST 表示输出已存在，请改新名。工具只用于个人可信草稿。独立预览使用简化投影和固定直路，未提供自由行走、真实光照或完整游戏功能。
