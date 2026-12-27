@@ -1,0 +1,47 @@
+[
+  {
+    "island": "example",
+    "id": "board-1",
+    "style": "classic",
+    "x": 6,
+    "z": 9,
+    "bottom": 1,
+    "width": 3.6,
+    "height": 1.6,
+    "yaw": -90,
+    "type": "care",
+    "route": "main",
+    "source": "pending",
+    "credit": "示意岛 · 原创示例"
+  },
+  {
+    "island": "example",
+    "id": "board-2",
+    "style": "classic",
+    "x": 29,
+    "z": 9,
+    "bottom": 1,
+    "width": 3.6,
+    "height": 1.6,
+    "yaw": -90,
+    "type": "news",
+    "route": "side",
+    "source": "pending",
+    "credit": "示意岛 · 原创示例"
+  },
+  {
+    "island": "example",
+    "id": "board-3",
+    "style": "classic",
+    "x": 52,
+    "z": 9,
+    "bottom": 1,
+    "width": 3.6,
+    "height": 1.6,
+    "yaw": -90,
+    "type": "open",
+    "route": "side",
+    "source": "pending",
+    "credit": "示意岛 · 原创示例"
+  }
+]

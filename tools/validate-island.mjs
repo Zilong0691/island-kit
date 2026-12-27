@@ -21,7 +21,7 @@ function check(v,s,p){
  }else if(s.type==='object'){
   if(!v||Array.isArray(v)||typeof v!=='object')bad('需要对象')
   for(const key of Object.keys(v))if(!Object.hasOwn(s.properties,key))bad('存在未定义字段')
-  for(const key of s.required)check(v[key],s.properties[key],p+'.'+key)
+  for(const key of new Set([...s.required,...Object.keys(v)]))check(v[key],s.properties[key],p+'.'+key)
  }else if(s.type==='string'){
   if(typeof v!=='string'||!v.trim()||[...v].length>s.maxLength||!new RegExp(s.pattern,'u').test(v))bad('请填写短文本或规范标识，移除网址、路径和控制字符')
  }else if(s.type==='boolean'){if(typeof v!=='boolean')bad('需要布尔值')}
@@ -50,6 +50,7 @@ export function validate(dir,parent){
   const a=m.assets.find(x=>x.id===id)
   return !a||!c.some(x=>x.id===a.creditId)||!(i===0?a.kind==='hall':i===1?a.kind==='path':['tree','bench','tower'].includes(a.kind))
  }))fail('E06','scene.json.id / manifest.json.assets','物件或来源未对应','逐项核对编号、类型和出处')
+ if((s.hall.floors||1)*2.4>s.hall.height)fail('E08','scene.json.hall.floors','层高不足','请核对层数与檐高')
  if(s.spawn>s.road.length||s.details.some(d=>Math.abs(d.x)<s.road.width/2+1.5))
   fail('E07','scene.json.spawn / details.x','出生点或路面不可用','延长路面或将树、椅子、塔移到路外')
  return data

@@ -201,6 +201,11 @@
                 "step"
               ]
             },
+            "floors": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
             "bays": {
               "type": "integer",
               "minimum": 2,

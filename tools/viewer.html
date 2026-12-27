@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:"><title>建岛手记</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f2e6;color:#153b3c;font:16px system-ui}main{max-width:1100px;margin:auto;padding:3vw}header,nav,form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{font:700 clamp(24px,4vw,40px) serif;margin:0 auto 0 0}canvas{width:100%;border-radius:18px;margin:16px 0 8px;display:block}button,input,select{font:inherit;border:1px solid #a8b9ac;color:inherit;background:transparent;padding:9px 12px;border-radius:12px}button{cursor:pointer}button:hover,button:focus-visible,.go{background:#195954;color:white}details{margin:15px 0}summary{cursor:pointer}section{margin-top:12px}small{color:#566d66}input{max-width:10em}input[type=color]{width:70px;height:42px;padding:4px}label{display:grid;gap:4px}a{color:inherit}output{display:block;padding-top:12px}p{line-height:1.7}
-</style><main><header><h1 id="title">建岛手记</h1><button id="night">夜景</button><button id="shot">留影</button></header>
+</style><main><header><h1 id="title">建岛手记</h1><button id="night">夜景</button><button id="shot">留影</button><button id="bundle" class="go">导出投稿包</button></header>
 <canvas width="1320" height="810" aria-label="岛屿预览"></canvas><nav id="views"></nav>
 <p id="intro"></p><details open><summary>改一处地标</summary><section><form id="edit">
 <label>楼名<input id="label" maxlength="22" required></label><label>屋顶<select id="roof"><option value="gable">双坡</option><option value="flat">平顶</option><option value="step">退台</option></select></label><label>开间<input id="bays" type="number" min="2" max="11"></label><label>墙面<input id="color" type="color"></label><button class="go">保存场景草稿</button></form><output></output></section></details>
@@ -16,7 +16,7 @@ $('by').textContent=[...new Set(data['credits.json'].map(c=>c.attribution))].joi
 $('intro').textContent=s.intro
 function draw(){
  const cos=Math.cos(angle),sin=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt)
- const step=mode==='沿路走'||mode==='入口',scale=step?Math.min(95,940/(distance+5),590/h.height):Math.min(29,550/(h.height+5))
+ const step=mode==='沿路走'||mode==='入口',scale=step?Math.min(95,940/(distance+5),500/(h.height+2)):Math.min(27,500/(h.height+7),326/((Math.max(h.depth+6,s.road.length-2,18)+2)*st+1))
  const point=([x,y,z])=>{
   z-=step?distance*.25:4
   const depth=x*sin+z*cos
@@ -39,19 +39,46 @@ function draw(){
   face([[a,t,k],[a,t,l],[r,t,l],[r,t,k]],color)
  }
  const oval=(x,y,z,w,d,color)=>face(Array.from({length:48},(_,i)=>[x+w*Math.cos(i*Math.PI/24),y,z+d*Math.sin(i*Math.PI/24)]),color)
- oval(0,-1,4,20,18,'#77bdbc');oval(0,-.45,4,19,17,'#dfba78');oval(0,0,4,18.8,17,'#aaba7b')
+ // 从尺寸计算留白，避免道路或后墙悬在海面上。
+ const land=Math.max(18,h.depth+6,s.road.length-2,...s.details.map(o=>Math.hypot(o.x,o.z-4)+2))
+ // 海滩和草坡共用一条起伏的岸线。
+ const coast=(y,grow,tint)=>face(Array.from({length:144},(_,i)=>{
+  const a=i*Math.PI/72,r=land+grow+(.6*Math.sin(a*5)+.39*Math.cos(a*7)+.25*Math.sin(a*11))
+  return [(r+.7)*Math.cos(a),y,4+r*Math.sin(a)]
+ }),tint)
+ coast(-.45,2.2,'#83d7cc');coast(-.38,1.42,'#d8ede0');coast(-.28,1.25,'#dcaf70')
+ coast(-.1,1,'#f7d79b');coast(0,.45,'#97b479');coast(.02,.12,'#afc77b')
+ for(let i=0;i<66;i++){
+  const a=i*2.4,r=land-1-(i*7%11)*.37
+  if(Math.abs(Math.cos(a)*r)<s.road.width)continue
+  oval(Math.cos(a)*r,.03,4+Math.sin(a)*r,.27,.17,i%4?'#97b970':'#dfdc87')
+ }
+ oval(1,.04,-h.depth*.37,h.width*.62,h.depth*.78,'#789566')
+ for(const item of s.details)oval(item.x+.7,.04,item.z-.6,1.6,.96,'#849e63')
  box(0,0,s.road.length/2,s.road.width,.08,s.road.length,'#f1d8a2')
  for(let i=1;i<s.road.length;i++)box(0,.081,i,s.road.width,.01,.037,'#c3a97b')
  function hall(){
   const w=h.width,y=h.height,d=h.depth
   box(0,0,-d/2,w+.35,.38,d+.35,'#e5d9bb');box(0,.38,-d/2,w,y-.38,d,h.color)
-  if(cos>0){
+  const side=sin>=0?1:-1
+  const floors=h.floors||1,level=y/floors
+  for(let f=0;f<floors;f++){
+   const base=f*level,light=night?'#ffcf67':'#244e58'
+   if(f)box(0,base,-d/2,w+.16,.13,d+.16,'#ead0a2')
+   for(let j=0;j<3;j++)box(side*(w/2+.03),base+level*.32,-d*(j+.5)/3,.08,level*.35,d*.16,light)
+   const sign=cos>0?1:-1,z=cos>0?0:-d
    for(let i=0;i<h.bays;i++){
-    const x=w*((i+.5)/h.bays-.5),door=i===Math.floor(h.bays/2),width=w/h.bays*.55
-    box(x,door?.3:y*.32,.05,width+.17,door?y*.54:y*.35,.14,'#fee3b8')
-    box(x,door?.31:y*.34,.15,width,door?y*.5:y*.31,.08,night?'#ffcf67':'#244e58')
-    box(x,y*.34,.2,.055,y*.31,.03,'#edddbb')
+    const x=w*((i+.5)/h.bays-.5),door=cos>0&&!f&&i===Math.floor(h.bays/2),width=w/h.bays*.55
+    box(x,base+(door?.3:level*.25),z+sign*.05,width+.13,door?level*.54:level*.46,.14,'#fee3b8')
+    box(x,base+(door?.31:level*.27),z+sign*.15,width,door?level*.5:level*.42,.08,light)
+    box(x,base+level*.27,z+sign*.2,.055,level*.42,.03,'#edddbb')
    }
+  }
+  if(cos>0){
+   for(let j=0;j<3;j++)box(0,.1*j,.85-j*.22,2.9,.1,1.1,'#e4c79d')
+   for(const sign of [-1,1])box(sign*1.45,.1,.95,.18,level*.61,.18,'#fceac3')
+   box(0,level*.61,.55,3.5,.27,1.9,'#376266')
+   for(let j=0;j<=h.bays;j++)box(w*(j/h.bays-.5),.4,.05,.12,y-.43,.18,'#e3c39d')
   }
   box(0,y,-d/2,w+.52,.23,d+.42,'#f5ddb0')
   if(h.roof==='step')box(0,y+.23,-d/2,w*.67,1.1,d*.7,h.color)
@@ -66,25 +93,41 @@ function draw(){
  function detail(o){
   const {x,z,color}=o,k=m.assets.find(a=>a.id===o.id).kind
   oval(x+.3,.02,z,1.3,.8,'#89a267')
-  if(k==='tree'){box(x,0,z,.32,2.6,.32,'#875339');box(x,1.6,z,2.1,1.9,2.1,color);box(x+.24,3.5,z,1.38,1.1,1.38,color)}
-  if(k==='tower'){box(x,0,z,2,7,2,color);box(x,7,z,2.5,.45,2.5,'#335058')}
+  if(k==='tree'){box(x,0,z,.32,2.6,.32,'#875339');box(x,1.52,z,1.88,1.36,1.86,color);box(x-.46,2.46,z+.22,1.64,1.35,1.53,color);box(x+.39,2.73,z-.3,1.52,1.48,1.6,color);box(x+.04,4.16,z,1.06,.56,.99,color)}
+  if(k==='tower'){box(x,0,z,2,7,2,color);box(x,6.48,z,2.35,.28,2.35,'#f5d6a3')
+   box(x,7,z,2.5,.45,2.5,'#335058')
+   for(let i=1;i<=4;i++)box(x,7.45+(i-1)*.36,z,2.45-i*.48,.36,2.45-i*.48,'#315961')
+   box(x,5.18,z+Math.sign(cos)*1.02,.7,.94,.08,night?'#ffcd70':'#31515b')}
   if(k==='bench'){for(const n of [-.7,.7])box(x+n,0,z,.14,.55,.5,'#333f37');box(x,.55,z,2,.14,.6,color);box(x,.69,z-.24,2,.56,.12,color)}
  }
  const objects=[{x:0,z:-h.depth/2,paint:hall},...s.details.map(o=>({...o,paint:()=>detail(o)}))]
  objects.sort((a,b)=>(a.x-b.x)*sin+(a.z-b.z)*cos).forEach(o=>o.paint())
  if(!step||mode==='沿路走'){box(0,.1,distance,.44,1.16,.45,'#dd4d26');box(0,1.26,distance,.46,.46,.46,'#fff2d6')}
  if(night){g.fillStyle='#0a1e416b';g.fillRect(0,0,1320,810)}
- g.fillStyle=night?'#ffebbd':'#153b3c';g.font='500 31px system-ui';g.fillText(h.label,38,60,650)
- g.font='500 22px system-ui';g.fillText(mode+(mode==='沿路走'?' · 距门 '+distance+' m':''),38,100)
- g.fillText(s.details.map(d=>d.label).join('  /  '),38,771,1220)
+ const caption=(line,x,y,size,max)=>{
+  g.font='600 '+size+'px system-ui'
+  g.lineJoin='round';g.lineWidth=7;g.strokeStyle=night?'#102332':'#fff9ed'
+  g.strokeText(line,x,y,max);g.fillStyle=night?'#ffebbd':'#153b3c'
+  g.fillText(line,x,y,max)
+ }
+ caption(h.label,36,57,39,1230)
+ caption(mode+(mode==='沿路走'?' · 距门 '+distance+' m':''),36,106,33,1200)
+ caption([...new Set(s.details.map(d=>d.label))].join('  /  '),36,771,33,1220)
 }
-for(const [label,a,t] of [['全景',-.52,.49],['正面',0,.36],['东侧',1.24,.52],['背面',3.38,.45],['西侧',-1.3,.56],['俯视',0,1.57],['入口',0,.16],['沿路走',0,.31],['返回',-.52,.49]]){
+for(const [label,a,t] of [['全景',-.52,.49],['正面',0,.36],['侧面一',1.24,.52],['背面',3.38,.45],['侧面二',-1.3,.56],['俯视',0,1.57],['入口',0,.16],['沿路走',0,.31],['返回',-.52,.49]]){
  const b=document.createElement('button');b.textContent=label;$('views').append(b)
  b.onclick=()=>{if(label==='返回')distance=s.spawn;if(label==='沿路走')distance=Math.max(1,distance-2);if(label==='入口')distance=1
  angle=a;tilt=t;mode=label==='返回'?'全景':label;draw()}
 }
 $('night').onclick=()=>{night=!night;$('night').textContent=night?'日景':'夜景';draw()}
 function download(href,name){const a=document.createElement('a');a.download=name;a.href=href;a.click()}
+const initial=JSON.stringify(data)
+$('bundle').onclick=()=>{
+ if(JSON.stringify(data)!==initial){document.querySelector('output').textContent='先保存修改并重新校验生成预览，再导出投稿包。';document.querySelector('details').open=true;return}
+ const bundle={format:'island-kit/1',package:data,cover:canvas.toDataURL('image/jpeg',.84)}
+ const url=URL.createObjectURL(new Blob([JSON.stringify(bundle)],{type:'application/json'}))
+ download(url,'island-submission.json');setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
 $('shot').onclick=()=>download(canvas.toDataURL(),mode+'.png')
 for(const key of ['label','roof','bays','color']){
  $(key).value=h[key];$(key).oninput=()=>{if(!$(key).validity.valid||!$(key).value)return;h[key]=key==='bays'?Number($(key).value):$(key).value;draw()}
