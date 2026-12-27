@@ -14,6 +14,7 @@ skills/island-builder/SKILL.md
 skills/island-builder/agents/openai.yaml
 skills/island-builder/references/actions.md
 skills/island-builder/references/boards.md
+skills/island-builder/references/campus.md
 skills/island-builder/references/first-island.md
 skills/island-builder/references/handoff.md
 skills/island-builder/references/interaction.md
@@ -27,6 +28,7 @@ templates/boards.json
 templates/credits.csv
 templates/review.md
 templates/submission.md
+tools/campus.mjs
 tools/check-boards.mjs
 tools/diff.mjs
 tools/fieldwork.mjs

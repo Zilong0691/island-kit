@@ -64,3 +64,8 @@ node tools/preview-island.mjs draft2 review.html
 ## 可选的公告栏审阅表
 
 按[牌位与公益说明](skills/island-builder/references/boards.md)试放。运行 `node tools/check-boards.mjs templates/boards.json` 检查样例。审阅表放在三文件稿件之外，不直接发布。
+
+
+## 要做整个校区？
+
+先看[整校查重、模型授权与机位核验](skills/island-builder/references/campus.md)。运行 `node tools/campus.mjs plan "公开校名 校区" "简称"` 生成检索路径，`node tools/campus.mjs audit survey.json` 检查照片重复和机位缺口。工具离线运行，不抓取照片，不自动生成整校。现有投稿包仍只支持单地标。

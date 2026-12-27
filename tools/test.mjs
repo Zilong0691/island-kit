@@ -80,3 +80,22 @@ test('候选索引拒收私密格式并筛掉未支持的许可',async()=>{
  const found=await references('砖墙',request)
  assert.equal(found.length,1);assert.equal(found[0].verified,false)
 })
+
+import {plan,audit} from './campus.mjs'
+test('公开地点提供检索路径，不发起请求',()=>{
+ const list=plan('海风大学 东校区','HFU')
+ assert.equal(list.length,2)
+ assert.equal(list[0].repositories.length,4)
+ assert(list[1].photo[0].startsWith('https://www.xiaohongshu.com/'))
+ assert.throws(()=>plan('12345678901'))
+ assert.throws(()=>plan('a@example.org'))
+})
+test('同一图集、同一帧与多地标分开计数',()=>{
+ const a={landmark:'校门',origin:'相册一',view:'入口',frame:'1',observed:'门柱',checked:true,rights:'仅参考'}
+ const r=audit({landmarks:['校门','北楼','南楼'],shots:[a,{...a,origin:'相册一?from=test'},{...a,frame:'2'},{...a,landmark:'北楼'},{...a,checked:false},{...a,rights:''}]})
+ assert.deepEqual([r.uniqueFrames,r.duplicates,r.pending],[2,1,2])
+ assert.equal(r.coverage[0].sources,1)
+ assert(!r.coverage[0].missing.includes('入口'))
+ assert.equal(r.coverage[2].frames,0)
+ assert.throws(()=>audit({landmarks:['重复','重复'],shots:[]}))
+})

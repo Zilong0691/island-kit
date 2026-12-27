@@ -33,3 +33,8 @@ node tools/start.mjs "星光大学" work 创意
 **Island Kit** is a local-first Agent Skill and dependency-free Node.js toolkit for small architectural dioramas. Turn a place name into a draft, document references, check views and export a submission or a read-only HTML page.
 
 [许可范围](LICENSES.md) · [更新记录](CHANGELOG.md) · Zilong Zhao
+
+
+## 要做整个校区？
+
+先看[整校查重、模型授权与机位核验](skills/island-builder/references/campus.md)。运行 `node tools/campus.mjs plan "公开校名 校区" "简称"` 生成检索路径，`node tools/campus.mjs audit survey.json` 检查照片重复和机位缺口。工具离线运行，不抓取照片，不自动生成整校。现有投稿包仍只支持单地标。
